@@ -10,14 +10,22 @@ Color COLOR_DARK_GREEN = {43, 51, 24, 255};
 
 int cellSize = 30;
 int cellCount = 25;
+int score = 0;
 bool gameOver = false;
 double lastUpdateTime = 0;
 
 // --------------------------------------------------------------------
 
-bool elementInDeque(Vector2 element, deque<Vector2> deque)
+bool elementInDeque(Vector2 element, deque<Vector2> deque, bool head)
 {
-    for(unsigned int i = 0; i < deque.size(); i++)
+    unsigned int i;
+    if(head)
+        i = 0;
+
+    else
+        i = 1;
+
+    for(; i < deque.size(); i++)
     {
         if(Vector2Equals(element, deque[i]))
         {
@@ -47,6 +55,7 @@ public:
 
     deque <Vector2> body = {Vector2{6, 9}, Vector2{5, 9}, Vector2{4, 9}};
     Vector2 direction = {1, 0};
+    bool addSegment = false;
 
     void Draw()
     {
@@ -62,8 +71,23 @@ public:
 
     void Update()
     {
-        body.pop_back();
         body.push_front(Vector2Add(body[0], direction));
+        
+        if(addSegment == true)
+        {
+            addSegment = false;
+        }
+
+        else
+        {
+            body.pop_back();
+        }
+    }
+
+    void Reset()
+    {
+        body = {Vector2{6, 9}, Vector2{5, 9}, Vector2{4, 9}};
+        direction = {1, 0};
     }
 };
 
@@ -103,7 +127,7 @@ public:
     Vector2 GenerateRandomPos(deque<Vector2> snakeBody)
     {
         Vector2 position = GenerateRandomCell();
-        while(elementInDeque(position, snakeBody))
+        while(elementInDeque(position, snakeBody, true))
         {
             position = GenerateRandomCell();
         }
@@ -126,19 +150,49 @@ public:
 
     void Update()
     {
-        snake.Update();
-        CheckCollisionWithFood();
-        
+        if(gameOver == false)
+        {
+            snake.Update();
+    
+            CheckCollisionWithFood();
+            CheckCollisionWithBoundary();
+            CheckCollisionOfHead();
+        }
     }
 
     void CheckCollisionWithFood()
     {
         if(Vector2Equals(snake.body[0], food.position))
         {
-            food.position = food.GenerateRandomPos(snake.body );            
+            score++;
+            food.position = food.GenerateRandomPos(snake.body);
+            snake.addSegment = true;            
         }
     }
 
+    void CheckCollisionWithBoundary()
+    {
+        if(snake.body[0].x == cellCount || snake.body[0].x == -1)
+            GameOver();
+
+        if(snake.body[0].y == cellCount || snake.body[0].y == -1)
+            GameOver();
+    }
+
+    void CheckCollisionOfHead()
+    {
+        if(elementInDeque(snake.body[0], snake.body, false))
+            GameOver();
+    }
+
+    void GameOver()
+    {
+        gameOver = true;
+        score = 0;
+
+        snake.Reset();
+        food.position = food.GenerateRandomPos(snake.body);
+    }
 };
 
 int main () 
@@ -165,11 +219,20 @@ int main ()
             game.snake.direction = {-1, 0};
 
         if(IsKeyPressed(KEY_D) && game.snake.direction.x != -1)
-            game.snake.direction = {1, 0  };
+            game.snake.direction = {1, 0 };
 
+        if(gameOver)
+        {
+            DrawText("Press R to Reset", 50, 50, 40, BLACK);
+            
+            if(IsKeyPressed(KEY_R))
+                gameOver = false;
+        }
 
         ClearBackground(COLOR_GREEN);  
         game.Draw();
+
+        DrawText(TextFormat("%i", score), 500, 30, 60, BLACK);
 
         EndDrawing();
     }
