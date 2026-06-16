@@ -16,7 +16,7 @@ double lastUpdateTime = 0;
 
 // --------------------------------------------------------------------
 
-bool elementInDeque(Vector2 element, deque<Vector2> deque, bool head)
+bool elementInDeque(Vector2 element, deque<Vector2>& deque, bool head)
 {
     unsigned int i;
     if(head)
@@ -40,9 +40,9 @@ bool eventTriggered(double interval)
 {
     double currentTime = GetTime();
 
-    if(currentTime - lastUpdateTime >= interval)
+    if (currentTime - lastUpdateTime >= interval)
     {
-        lastUpdateTime = currentTime;
+        lastUpdateTime += interval;
         return true;
     }
 
