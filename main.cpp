@@ -16,7 +16,7 @@ double lastUpdateTime = 0;
 
 // --------------------------------------------------------------------
 
-bool elementInDeque(Vector2 element, deque<Vector2>& deque, bool head)
+bool elementInDeque(Vector2 element, deque<Vector2> deque, bool head)
 {
     unsigned int i;
     if(head)
@@ -232,7 +232,9 @@ int main ()
         ClearBackground(COLOR_GREEN);  
         game.Draw();
 
-        DrawText(TextFormat("%i", score), 500, 30, 60, BLACK);
+        Rectangle rec = Rectangle{0, 0, 750, 750};
+        DrawRectangleLinesEx(rec, 5, BLACK);
+        DrawText(TextFormat("%i", score), 680, 15, 60, BLACK);
 
         EndDrawing();
     }
